@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register – CineVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style_login.css">
+  <link rel="stylesheet" href="style_register.css">
+
+</head>
+<body>
+
+  <div class="auth-layout">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-panel">
+      <div class="panel-bg"></div>
+      <div class="panel-overlay"></div>
+      <div class="panel-content">
+        <div class="brand-logo">CineVault</div>
+        <h2 class="panel-tagline">Start your journey today.</h2>
+        <p class="panel-sub">Create an account to save your watchlist, track history, and discover new content.</p>
+        <ul class="feature-list">
+          <li>&#10003; Personal watchlist &amp; history</li>
+          <li>&#10003; Personalized recommendations</li>
+          <li>&#10003; Works offline</li>
+          <li>&#10003; 10,000+ titles</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="auth-form-wrap">
+      <div class="auth-form-box">
+        <div class="form-logo">CineVault</div>
+        <h1 class="form-title">Create account</h1>
+        <p class="form-subtitle">Join the community</p>
+
+        <div id="error-msg" class="error-msg" style="display:none;"></div>
+        <div id="success-msg" class="success-msg" style="display:none;"></div>
+
+        <form id="register-form" onsubmit="handleRegister(event)">
+
+          <div class="avatar-section">
+            <div class="avatar-preview" id="avatar-preview">
+              <span id="avatar-initials">?</span>
+              <img id="avatar-img" src="" alt="" style="display:none;">
+            </div>
+            <div class="avatar-info">
+              <p style="font-size:14px;color:var(--text-muted);">Profile photo</p>
+              <label class="upload-btn">
+                Choose photo
+                <input type="file" id="avatar-file" accept="image/*" onchange="previewAvatar(this)" style="display:none;">
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Full name</label>
+            <input type="text" id="fullname" class="field-input" placeholder="Your full name" required oninput="updateInitials(this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Email address</label>
+            <input type="email" id="email" class="field-input" placeholder="you@example.com" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="password" class="field-input" placeholder="Min. 6 characters" required>
+              <button type="button" class="show-pass" onclick="togglePass('password')">Show</button>
+            </div>
+            <div class="password-strength" id="strength-bar" style="display:none;">
+              <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <span class="strength-label" id="strength-label"></span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Confirm password</label>
+            <div class="password-wrap">
+              <input type="password" id="confirm-password" class="field-input" placeholder="Re-enter password" required>
+              <button type="button" class="show-pass" onclick="togglePass('confirm-password')">Show</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Gender</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="gender" value="Male" checked> Male</label>
+              <label class="radio-label"><input type="radio" name="gender" value="Female"> Female</label>
+              <label class="radio-label"><input type="radio" name="gender" value="Other"> Other</label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="reg-btn">
+            <span>Create Account</span>
+            <div class="btn-spinner" id="btn-spinner"></div>
+          </button>
+        </form>
+
+        <p class="form-footer">
+          Already have an account? <a href="login.html" class="form-link">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleRegister(e) {
+      e.preventDefault();
+      const name     = document.getElementById('fullname').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const pass     = document.getElementById('password').value;
+      const confirm  = document.getElementById('confirm-password').value;
+      const gender   = document.querySelector('input[name="gender"]:checked').value;
+
+      if (pass !== confirm)  { showError('Passwords do not match.'); return; }
+      if (pass.length < 6)   { showError('Password must be at least 6 characters.'); return; }
+
+      const btn = document.getElementById('reg-btn');
+      const sp  = document.getElementById('btn-spinner');
+      btn.disabled = true; sp.style.display = 'inline-block';
+
+      setTimeout(() => {
+        const users = JSON.parse(localStorage.getItem('cv_users') || '[]');
+        if (users.find(u => u.email === email)) {
+          showError('An account with this email already exists.');
+          btn.disabled = false; sp.style.display = 'none'; return;
+        }
+        users.push({ name, email, password: pass, gender });
+        localStorage.setItem('cv_users', JSON.stringify(users));
+        localStorage.setItem('cv_user', JSON.stringify({ name, email, isGuest: false }));
+        showSuccess('Account created! Redirecting…');
+        setTimeout(() => window.location.href = 'index.html', 1200);
+      }, 900);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg; el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 4000);
+    }
+    function showSuccess(msg) {
+      const el = document.getElementById('success-msg');
+      el.textContent = msg; el.style.display = 'block';
+    }
+    function togglePass(id) {
+      const inp = document.getElementById(id);
+      const btn = inp.nextElementSibling;
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+      else { inp.type = 'password'; btn.textContent = 'Show'; }
+    }
+    function updateInitials(val) {
+      const initials = val.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
+      document.getElementById('avatar-initials').textContent = initials;
+    }
+    function previewAvatar(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById('avatar-img');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        document.getElementById('avatar-initials').style.display = 'none';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+    document.getElementById('password').addEventListener('input', function() {
+      const val = this.value;
+      const bar = document.getElementById('strength-bar');
+      const fill = document.getElementById('strength-fill');
+      const label = document.getElementById('strength-label');
+      bar.style.display = val ? 'block' : 'none';
+      let strength = 0;
+      if (val.length >= 6) strength++;
+      if (/[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^a-zA-Z0-9]/.test(val)) strength++;
+      const colors = ['#e8192c','#ff9940','#f5c518','#27ae60'];
+      const labels = ['Weak','Fair','Good','Strong'];
+      const pct    = [25,50,75,100];
+      fill.style.width = (pct[strength-1]||10)+'%';
+      fill.style.background = colors[strength-1]||'#e8192c';
+      label.textContent = labels[strength-1]||'';
+      label.style.color = colors[strength-1]||'#e8192c';
+    });
+  </script>
+</body>
+</html>

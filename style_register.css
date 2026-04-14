@@ -1,0 +1,57 @@
+.feature-list {
+  list-style: none; display: flex; flex-direction: column; gap: 10px;
+  margin-top: 32px;
+}
+.feature-list li {
+  font-size: 15px; color: #a0a0b8;
+}
+
+.success-msg {
+  background: rgba(39,174,96,0.12);
+  border: 1px solid rgba(39,174,96,0.3);
+  color: #6fcf97; border-radius: 6px;
+  padding: 10px 14px; font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.avatar-section {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 24px;
+}
+.avatar-preview {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, #e8192c, #ff6b35);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; flex-shrink: 0; font-size: 22px;
+  font-weight: 500; color: #fff; position: relative;
+}
+.avatar-preview img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.upload-btn {
+  display: inline-block; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 6px;
+  padding: 8px 14px; font-size: 13px; color: #c0c0d8;
+  cursor: pointer; margin-top: 6px; transition: all 0.2s;
+}
+.upload-btn:hover { background: rgba(255,255,255,0.12); }
+
+.radio-group {
+  display: flex; gap: 20px; align-items: center;
+}
+.radio-label {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 14px; color: #a0a0b8; cursor: pointer;
+}
+.radio-label input { accent-color: #e8192c; }
+
+.password-strength {
+  height: 4px; background: rgba(255,255,255,0.08);
+  border-radius: 2px; margin-top: 8px; overflow: hidden;
+}
+.strength-fill {
+  height: 100%; width: 0; border-radius: 2px;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.strength-label {
+  font-size: 11px; display: block; margin-top: 4px;
+}

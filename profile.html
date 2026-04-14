@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile – CineVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style_profile.css">
+
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <a href="index.html" class="back-btn" title="Back to home">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </a>
+      <a href="index.html" class="nav-logo">CineVault</a>
+    </div>
+    <div class="navbar-right">
+      <button class="wishlist-btn" onclick="signOut()" style="color:#e8192c;border-color:rgba(232,25,44,0.25);">
+        Sign Out
+      </button>
+    </div>
+  </nav>
+
+  <!-- PROFILE HEADER -->
+  <div class="profile-header">
+    <div class="profile-avatar-big" id="profile-avatar-big">G</div>
+    <div class="profile-info">
+      <h1 class="profile-name" id="profile-name">Guest</h1>
+      <p class="profile-email" id="profile-email">guest@cinevault.app</p>
+      <div class="profile-badge" id="profile-badge">Guest Account</div>
+    </div>
+    <div class="profile-stats">
+      <div class="pstat">
+        <span class="pstat-num" id="stat-watchlist">0</span>
+        <span class="pstat-label">Watchlist</span>
+      </div>
+      <div class="pstat">
+        <span class="pstat-num" id="stat-history">0</span>
+        <span class="pstat-label">Watched</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="profile-tabs">
+    <button class="profile-tab active" onclick="showTab('watchlist', this)">Watchlist</button>
+    <button class="profile-tab" onclick="showTab('history', this)">Watch History</button>
+    <button class="profile-tab" onclick="showTab('settings', this)">Settings</button>
+  </div>
+
+  <!-- TAB CONTENT -->
+  <div class="profile-content" id="tab-content"></div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LS_USER     = 'cv_user';
+    const LS_WISHLIST = 'cv_wishlist';
+    const LS_HISTORY  = 'cv_history';
+    const IMG_BASE    = 'https://image.tmdb.org/t/p/w342';
+    const PLACEHOLDER = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 240"%3E%3Crect fill="%231c1c27" width="160" height="240"/%3E%3C/svg%3E';
+
+    const user      = JSON.parse(localStorage.getItem(LS_USER) || '{}');
+    const wishlist  = () => JSON.parse(localStorage.getItem(LS_WISHLIST) || '[]');
+    const history_  = () => JSON.parse(localStorage.getItem(LS_HISTORY)  || '[]');
+
+    // Init profile info
+    if (!user.name) { window.location.href = 'login.html'; }
+    document.getElementById('profile-name').textContent  = user.name || 'Guest';
+    document.getElementById('profile-email').textContent = user.email || 'guest@cinevault.app';
+    document.getElementById('profile-avatar-big').textContent = (user.name || 'G')[0].toUpperCase();
+    document.getElementById('profile-badge').textContent = user.isGuest ? 'Guest Account' : 'Member';
+    document.getElementById('profile-badge').classList.toggle('guest', user.isGuest);
+
+    function updateStats() {
+      document.getElementById('stat-watchlist').textContent = wishlist().length;
+      document.getElementById('stat-history').textContent   = history_().length;
+    }
+    updateStats();
+
+    function showTab(tab, el) {
+      document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      const content = document.getElementById('tab-content');
+
+      if (tab === 'watchlist') {
+        const items = wishlist();
+        if (items.length === 0) {
+          content.innerHTML = emptyState('No movies in watchlist yet.', 'Browse titles on the home screen and click "+ List" to save them here.');
+          return;
+        }
+        content.innerHTML = `<div class="profile-grid">${items.map(m => movieCard(m, 'watchlist')).join('')}</div>`;
+      }
+
+      else if (tab === 'history') {
+        const items = history_();
+        if (items.length === 0) {
+          content.innerHTML = emptyState('No watch history yet.', 'Click "✓" on any title to mark it as watched.');
+          return;
+        }
+        content.innerHTML = `<div class="profile-grid">${items.map(m => movieCard(m, 'history')).join('')}</div>`;
+      }
+
+      else if (tab === 'settings') {
+        content.innerHTML = `
+          <div class="settings-box">
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">Account type</div>
+                <div class="settings-value">${user.isGuest ? 'Guest' : 'Registered'}</div>
+              </div>
+${user.isGuest ? `<a href="register.html" class="btn-settings-action">Create Account</a>` : ''}
+
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">Email</div>
+                <div class="settings-value">${user.email || '—'}</div>
+              </div>
+            </div>
+            <div class="settings-row danger-row">
+              <div>
+                <div class="settings-label">Clear watchlist</div>
+                <div class="settings-value">Remove all saved titles</div>
+              </div>
+              <button class="btn-settings-danger" onclick="clearWatchlist()">Clear</button>
+            </div>
+            <div class="settings-row danger-row">
+              <div>
+                <div class="settings-label">Clear watch history</div>
+                <div class="settings-value">Reset your viewing history</div>
+              </div>
+              <button class="btn-settings-danger" onclick="clearHistory()">Clear</button>
+            </div>
+            <div class="settings-row danger-row">
+              <div>
+                <div class="settings-label">Sign out</div>
+                <div class="settings-value">Return to login screen</div>
+              </div>
+              <button class="btn-settings-danger" onclick="signOut()">Sign Out</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function movieCard(item, context) {
+      const removeBtn = context === 'watchlist'
+        ? `<button class="card-btn danger" onclick="event.stopPropagation();removeWishlist(${item.id})">Remove</button>`
+        : `<button class="card-btn danger" onclick="event.stopPropagation();removeHistory(${item.id})">Remove</button>`;
+      return `
+        <div class="movie-card" style="cursor:default;">
+          <span class="card-type-badge badge-${item.type||'movie'}">${item.type||'movie'}</span>
+          <img src="${item.poster||PLACEHOLDER}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;">
+          <div class="card-overlay" style="opacity:1;background:linear-gradient(transparent 55%,rgba(0,0,0,0.95));">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta-small">${item.year||''} &nbsp;&#9733; ${item.rating||'N/A'}</div>
+            <div class="card-buttons">${removeBtn}</div>
+          </div>
+        </div>`;
+    }
+
+    function emptyState(title, sub) {
+      return `<div style="padding:60px 40px;text-align:center;color:#555568;">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.25;margin-bottom:16px;display:block;margin-left:auto;margin-right:auto;"><circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <p style="font-size:17px;color:#8a8a9a;margin-bottom:8px;">${title}</p>
+        <p style="font-size:14px;">${sub}</p>
+      </div>`;
+    }
+
+    function removeWishlist(id) {
+      const list = wishlist().filter(m => m.id !== id);
+      localStorage.setItem(LS_WISHLIST, JSON.stringify(list));
+      updateStats(); showTab('watchlist', document.querySelector('.profile-tab.active'));
+      showToast('Removed from watchlist');
+    }
+    function removeHistory(id) {
+      const list = history_().filter(m => m.id !== id);
+      localStorage.setItem(LS_HISTORY, JSON.stringify(list));
+      updateStats(); showTab('history', document.querySelector('.profile-tab.active'));
+      showToast('Removed from history');
+    }
+    function clearWatchlist() {
+      if (!confirm('Clear entire watchlist?')) return;
+      localStorage.setItem(LS_WISHLIST, '[]');
+      updateStats(); showToast('Watchlist cleared');
+      showTab('settings', document.querySelector('.profile-tab.active'));
+    }
+    function clearHistory() {
+      if (!confirm('Clear entire watch history?')) return;
+      localStorage.setItem(LS_HISTORY, '[]');
+      updateStats(); showToast('History cleared');
+      showTab('settings', document.querySelector('.profile-tab.active'));
+    }
+    function signOut() {
+      localStorage.removeItem(LS_USER);
+      window.location.href = 'login.html';
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // Load default tab
+    showTab('watchlist', document.querySelector('.profile-tab.active'));
+  </script>
+</body>
+</html>
